@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="80" fill="#0f172a"/>
+  <!-- Grid representing weeks of life -->
+  <g fill="#3b82f6" opacity="0.9">
+    <!-- Row 1 (all filled) -->
+    <rect x="60" y="80" width="30" height="30" rx="4"/>
+    <rect x="100" y="80" width="30" height="30" rx="4"/>
+    <rect x="140" y="80" width="30" height="30" rx="4"/>
+    <rect x="180" y="80" width="30" height="30" rx="4"/>
+    <rect x="220" y="80" width="30" height="30" rx="4"/>
+    <rect x="260" y="80" width="30" height="30" rx="4"/>
+    <rect x="300" y="80" width="30" height="30" rx="4"/>
+    <rect x="340" y="80" width="30" height="30" rx="4"/>
+    <rect x="380" y="80" width="30" height="30" rx="4"/>
+    <rect x="420" y="80" width="30" height="30" rx="4"/>
+    <!-- Row 2 (all filled) -->
+    <rect x="60" y="120" width="30" height="30" rx="4"/>
+    <rect x="100" y="120" width="30" height="30" rx="4"/>
+    <rect x="140" y="120" width="30" height="30" rx="4"/>
+    <rect x="180" y="120" width="30" height="30" rx="4"/>
+    <rect x="220" y="120" width="30" height="30" rx="4"/>
+    <rect x="260" y="120" width="30" height="30" rx="4"/>
+    <rect x="300" y="120" width="30" height="30" rx="4"/>
+    <rect x="340" y="120" width="30" height="30" rx="4"/>
+    <rect x="380" y="120" width="30" height="30" rx="4"/>
+    <rect x="420" y="120" width="30" height="30" rx="4"/>
+    <!-- Row 3 (partial - current point in life) -->
+    <rect x="60" y="160" width="30" height="30" rx="4"/>
+    <rect x="100" y="160" width="30" height="30" rx="4"/>
+    <rect x="140" y="160" width="30" height="30" rx="4"/>
+    <rect x="180" y="160" width="30" height="30" rx="4"/>
+    <rect x="220" y="160" width="30" height="30" rx="4"/>
+    <rect x="260" y="160" width="30" height="30" rx="4"/>
+  </g>
+  <!-- Empty weeks -->
+  <g fill="none" stroke="#334155" stroke-width="2" opacity="0.6">
+    <rect x="300" y="160" width="30" height="30" rx="4"/>
+    <rect x="340" y="160" width="30" height="30" rx="4"/>
+    <rect x="380" y="160" width="30" height="30" rx="4"/>
+    <rect x="420" y="160" width="30" height="30" rx="4"/>
+    <!-- Row 4 (empty) -->
+    <rect x="60" y="200" width="30" height="30" rx="4"/>
+    <rect x="100" y="200" width="30" height="30" rx="4"/>
+    <rect x="140" y="200" width="30" height="30" rx="4"/>
+    <rect x="180" y="200" width="30" height="30" rx="4"/>
+    <rect x="220" y="200" width="30" height="30" rx="4"/>
+    <rect x="260" y="200" width="30" height="30" rx="4"/>
+    <rect x="300" y="200" width="30" height="30" rx="4"/>
+    <rect x="340" y="200" width="30" height="30" rx="4"/>
+    <rect x="380" y="200" width="30" height="30" rx="4"/>
+    <rect x="420" y="200" width="30" height="30" rx="4"/>
+  </g>
+  <!-- Letter "L" at bottom -->
+  <text x="256" y="420" font-family="system-ui, sans-serif" font-size="180" font-weight="800" fill="#f8fafc" text-anchor="middle">L</text>
+</svg>

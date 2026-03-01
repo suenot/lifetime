@@ -2,8 +2,9 @@
 
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useCallback } from 'react';
+import type { Language } from '../types';
 
-export type Language = 'en' | 'ru';
+export type { Language };
 
 export const useLanguageFromUrl = () => {
   const searchParams = useSearchParams();
