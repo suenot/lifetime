@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import dayjs from 'dayjs';
 import { validateBirthDate, validateDeathDate } from '../validators';
 import type { Translations } from '../../types';

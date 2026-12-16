@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import dayjs from 'dayjs';
 import weekOfYear from 'dayjs/plugin/weekOfYear';
 import { calculateStats, isWeekLived, getAgeAtYear, computeWeekGrid } from '../lifeCalendarUtils';

@@ -6,7 +6,7 @@ import { LanguageProvider } from '../contexts/LanguageContext';
 import LangSetter from '../components/LangSetter/LangSetter';
 import { Suspense } from 'react';
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://lifetime.suenot.com';
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://lifetime-umber.vercel.app';
 
 export const viewport: Viewport = {
   themeColor: '#3b82f6',

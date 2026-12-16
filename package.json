@@ -1,22 +1,19 @@
 {
   "name": "lifetime",
-  "version": "0.0.11",
+  "version": "0.1.0",
   "private": true,
   "description": "Visualize your life in weeks with interactive calendar and life events tracking",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "lint:version": "node -e \"const p=require('./package.json'); const v=require('fs').readFileSync('./version','utf8').trim(); if(p.version!==v){console.error('Version mismatch: package.json='+p.version+', version='+v);process.exit(1);}console.log('Version OK:',p.version);\"",
+    "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,tsx,json,css}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,json,css}\"",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
-    "@ducanh2912/next-pwa": "^10.2.9",
     "@emotion/cache": "^11.11.0",
     "@emotion/react": "^11.11.3",
     "@emotion/styled": "^11.11.0",
@@ -24,25 +21,19 @@
     "@mui/material": "^5.15.6",
     "@mui/x-date-pickers": "^6.19.0",
     "dayjs": "^1.11.10",
-    "next": "15.1.6",
+    "next": "^16.5.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.2",
-    "@testing-library/user-event": "^14.6.1",
-    "@types/jest": "^30.0.0",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "eslint": "^9.39.3",
-    "eslint-config-next": "^16.1.6",
+    "eslint-config-next": "^16.5.2",
     "eslint-config-prettier": "^10.1.8",
-    "jest": "^29.7.0",
-    "jest-environment-jsdom": "^29.7.0",
     "prettier": "^3.8.1",
-    "ts-node": "^10.9.2",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

@@ -17,6 +17,7 @@ import {
   LinearProgress,
   Snackbar,
   Alert,
+  Link,
 } from '@mui/material';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
@@ -37,6 +38,7 @@ import { useEvents } from '../../hooks/useEvents';
 import { EventDrawer } from '../EventDrawer/EventDrawer';
 import { exportToJSON, importFromJSON } from '../../lib/exportImport';
 import type { LifeStats, Translations } from '../../types';
+import pkg from '../../../package.json';
 
 dayjs.extend(weekOfYear);
 
@@ -422,6 +424,22 @@ const LifeCalendar: React.FC = () => {
           </Box>
         </Box>
       </Box>
+      <Typography
+        component="footer"
+        variant="caption"
+        color="text.secondary"
+        sx={{ display: 'block', mt: 3, textAlign: 'center' }}
+      >
+        <Link
+          href="https://github.com/suenot/lifetime/blob/master/CHANGELOG.md"
+          target="_blank"
+          rel="noopener noreferrer"
+          color="inherit"
+          underline="hover"
+        >
+          v{pkg.version}
+        </Link>
+      </Typography>
       <Snackbar
         open={snackbar.open}
         autoHideDuration={4000}

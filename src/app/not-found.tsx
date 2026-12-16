@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { Box, Button, Container, Typography } from '@mui/material';
 
 export default function NotFound() {
@@ -24,7 +23,7 @@ export default function NotFound() {
         <Typography variant="body1" color="text.secondary">
           The page you are looking for does not exist.
         </Typography>
-        <Button variant="contained" component={Link} href="/" size="large">
+        <Button variant="contained" href="/" size="large">
           Go home
         </Button>
       </Box>
