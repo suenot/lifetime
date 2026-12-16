@@ -1,9 +1,13 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { 
-  Box, 
-  Grid, 
+import React, { useMemo, useRef } from 'react';
+import {
+  Box,
+  Button,
+  Container,
+  Grid,
+  IconButton,
+  Tooltip,
   Typography,
   useTheme,
   useMediaQuery,
@@ -11,187 +15,72 @@ import {
   Stack,
   Paper,
   LinearProgress,
-  Tooltip
+  Snackbar,
+  Alert,
+  Link,
 } from '@mui/material';
+import DarkModeIcon from '@mui/icons-material/DarkMode';
+import LightModeIcon from '@mui/icons-material/LightMode';
+import SettingsBrightnessIcon from '@mui/icons-material/SettingsBrightness';
+import EventNoteIcon from '@mui/icons-material/EventNote';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import FileUploadIcon from '@mui/icons-material/FileUpload';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { Dayjs } from 'dayjs';
 import weekOfYear from 'dayjs/plugin/weekOfYear';
 import 'dayjs/locale/ru';
 import 'dayjs/locale/en';
-import { translations } from '../../i18n/translations';
 import LanguageSelector from '../LanguageSelector/LanguageSelector';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { useLifeCalendarState } from '../../hooks/useLifeCalendarState';
+import { useColorMode } from '../../hooks/useColorMode';
+import { useEvents } from '../../hooks/useEvents';
+import { EventDrawer } from '../EventDrawer/EventDrawer';
+import { exportToJSON, importFromJSON } from '../../lib/exportImport';
+import type { LifeStats, Translations } from '../../types';
+import pkg from '../../../package.json';
 
-// Initialize weekOfYear plugin
 dayjs.extend(weekOfYear);
 
-interface WeekProps {
-  filled?: boolean;
-  color?: string;
+// ── Memoized WeekCell ──────────────────────────────────────────────────────
+
+interface WeekCellProps {
+  filled: boolean;
+  color: string;
 }
 
-const Week: React.FC<WeekProps> = ({ filled, color }) => (
-  <Box
-    sx={{
-      width: '100%',
-      paddingBottom: '100%',
-      backgroundColor: filled ? color || '#e0e0e0' : 'transparent',
-      border: '1px solid #e0e0e0',
-      borderRadius: '2px',
-    }}
-  />
-);
-
-const SeasonDivider: React.FC<{ label: string }> = ({ label }) => (
-  <Box
-    sx={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      width: '100%',
-    }}
-  >
-    <Typography
-      variant="caption"
-      sx={{
-        fontSize: '0.75rem',
-        color: 'text.secondary',
-        mb: 0.5,
-      }}
-    >
-      {label}
-    </Typography>
-    <Divider sx={{ width: '100%', borderColor: 'divider' }} />
-  </Box>
-);
-
-const StatItem: React.FC<{ label: string; value: string | number }> = ({ label, value }) => (
-  <Box sx={{ textAlign: 'center', p: 1 }}>
-    <Typography variant="body2" color="text.secondary">
-      {label}
-    </Typography>
-    <Typography variant="h6">
-      {value}
-    </Typography>
-  </Box>
-);
-
-const LifeCalendar: React.FC = () => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const [birthDate, setBirthDate] = useState<Dayjs | null>(dayjs('1989-01-07'));
-  const [deathDate, setDeathDate] = useState<Dayjs | null>(dayjs('2069-01-01'));
-  const { language, setLanguage } = useLanguage();
-  const t = translations[language as keyof typeof translations];
-  const weeksInYear = 52;
-  const currentDate = dayjs();
-
-  const [birthDateError, setBirthDateError] = useState<string | null>(null);
-  const [deathDateError, setDeathDateError] = useState<string | null>(null);
-  
-  const validateDates = (birth: Dayjs | null, death: Dayjs | null) => {
-    if (!birth) {
-      setBirthDateError(t.errors.birthDateRequired);
-      return false;
-    }
-    
-    if (birth.isAfter(currentDate)) {
-      setBirthDateError(t.errors.birthDateFuture);
-      return false;
-    }
-    
-    setBirthDateError(null);
-    
-    if (death) {
-      if (death.isBefore(birth)) {
-        setDeathDateError(t.errors.deathDateBeforeBirth);
-        return false;
-      }
-    }
-    
-    setDeathDateError(null);
-    return true;
-  };
-
-  const handleBirthDateChange = (newValue: Dayjs | null) => {
-    setBirthDate(newValue);
-    validateDates(newValue, deathDate);
-  };
-
-  const handleDeathDateChange = (newValue: Dayjs | null) => {
-    setDeathDate(newValue);
-    validateDates(birthDate, newValue);
-  };
-  
-  const stats = useMemo(() => {
-    if (!birthDate || birthDateError || deathDateError) return null;
-    
-    const endDate = deathDate || currentDate;
-    const totalYears = endDate.diff(birthDate, 'year', true);
-    const yearsLeft = deathDate ? Math.max(0, deathDate.diff(currentDate, 'year', true)) : 0;
-    const weeksLived = endDate.diff(birthDate, 'week');
-    const weeksLeft = deathDate ? Math.max(0, deathDate.diff(currentDate, 'week')) : 0;
-    const progress = deathDate ? (currentDate.diff(birthDate, 'week') / deathDate.diff(birthDate, 'week')) * 100 : 0;
-    
-    return {
-      yearsLived: totalYears.toFixed(1),
-      yearsLeft: yearsLeft.toFixed(1),
-      weeksLived,
-      weeksLeft,
-      progress: Math.min(100, Math.max(0, progress)).toFixed(1)
-    };
-  }, [birthDate, deathDate, currentDate, birthDateError, deathDateError]);
-  
-  const getWeeksLived = (year: number, weekIndex: number) => {
-    if (!birthDate || birthDateError) return false;
-    
-    const weekStart = dayjs().year(year).week(weekIndex + 1).startOf('week');
-    
-    if (weekStart.isBefore(birthDate)) {
-      return false;
-    }
-    
-    if (weekStart.isAfter(currentDate)) {
-      return false;
-    }
-    
-    return true;
-  };
-
-  const renderSeasons = () => {
+const WeekCell = React.memo(
+  function WeekCell({ filled, color }: WeekCellProps) {
     return (
       <Box
+        role="img"
+        aria-label={filled ? 'Lived week' : 'Future week'}
         sx={{
-          display: 'flex',
-          ml: isMobile ? '40px' : '60px',
-          mr: isMobile ? '40px' : '60px',
-          mb: 2,
-          gap: 1,
+          width: '100%',
+          paddingBottom: '100%',
+          backgroundColor: filled ? color : 'transparent',
+          border: '1px solid #e0e0e0',
+          borderRadius: '2px',
         }}
-      >
-        <Grid container spacing={0.5}>
-          <Grid item xs={12 / (isMobile ? 4 : 4)}>
-            <SeasonDivider label={t.seasons.winter} />
-          </Grid>
-          <Grid item xs={12 / (isMobile ? 4 : 4)}>
-            <SeasonDivider label={t.seasons.spring} />
-          </Grid>
-          <Grid item xs={12 / (isMobile ? 4 : 4)}>
-            <SeasonDivider label={t.seasons.summer} />
-          </Grid>
-          <Grid item xs={12 / (isMobile ? 4 : 4)}>
-            <SeasonDivider label={t.seasons.autumn} />
-          </Grid>
-        </Grid>
-      </Box>
+      />
     );
-  };
+  },
+  (prev, next) => prev.filled === next.filled && prev.color === next.color
+);
 
-  const renderYearLabel = (year: number) => {
-    const age = birthDate ? year - birthDate.year() : 0;
-    return (
+// ── Memoized YearRow ──────────────────────────────────────────────────────
+
+interface YearRowProps {
+  year: number;
+  age: number;
+  weekStates: boolean[];
+  color: string;
+  isMobile: boolean;
+}
+
+const YearRow = React.memo(function YearRow({ year, age, weekStates, color, isMobile }: YearRowProps) {
+  return (
+    <Box role="row" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
       <Typography
         variant="body2"
         sx={{
@@ -203,177 +92,365 @@ const LifeCalendar: React.FC = () => {
           fontSize: isMobile ? '0.7rem' : '0.875rem',
         }}
       >
-        {`${age}`}
+        {age}
       </Typography>
-    );
-  };
 
-  const renderYearNumber = (year: number) => (
-    <Typography
-      variant="body2"
-      sx={{
-        position: 'sticky',
-        right: 0,
-        width: isMobile ? '40px' : '60px',
-        textAlign: 'left',
-        pl: 1,
-        fontSize: isMobile ? '0.7rem' : '0.875rem',
-      }}
-    >
-      {year}
-    </Typography>
-  );
-
-  const renderStats = () => {
-    if (!stats) return null;
-
-    return (
-      <Paper elevation={0} variant="outlined" sx={{ p: 2, mb: 3 }}>
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={6} md={4}>
-            <StatItem label={t.stats.yearsLived} value={stats.yearsLived} />
+      <Grid container spacing={0.5} sx={{ flex: 1, minWidth: isMobile ? 300 : 600 }}>
+        {weekStates.map((filled, weekIndex) => (
+          <Grid item key={weekIndex} xs={12 / (isMobile ? 26 : 52)}>
+            <WeekCell filled={filled} color={color} />
           </Grid>
-          {deathDate && (
-            <Grid item xs={12} sm={6} md={4}>
-              <StatItem label={t.stats.yearsLeft} value={stats.yearsLeft} />
-            </Grid>
-          )}
-          {deathDate && (
-            <Grid item xs={12} md={4}>
-              <Box sx={{ p: 1 }}>
-                <Typography variant="body2" color="text.secondary" gutterBottom>
-                  {t.stats.progressPercent}
-                </Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <Box sx={{ width: '100%', mr: 1 }}>
-                    <LinearProgress 
-                      variant="determinate" 
-                      value={Number(stats.progress)} 
-                      sx={{ height: 10, borderRadius: 5 }}
-                    />
-                  </Box>
-                  <Box sx={{ minWidth: 35 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      {stats.progress}%
-                    </Typography>
-                  </Box>
-                </Box>
-              </Box>
-            </Grid>
-          )}
-        </Grid>
-      </Paper>
-    );
-  };
+        ))}
+      </Grid>
 
-  return (
-    <Box sx={{ p: 2, maxWidth: '100%', overflow: 'auto' }}>
-      <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
-        <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale={language}>
-          <DatePicker
-            label={t.birthDate}
-            value={birthDate}
-            onChange={handleBirthDateChange}
-            format="DD.MM.YYYY"
-            slotProps={{
-              textField: {
-                size: 'small',
-                sx: { 
-                  width: 150,
-                  '& .MuiOutlinedInput-root': {
-                    '& fieldset': {
-                      borderColor: birthDateError ? 'error.main' : 'inherit',
-                    },
-                    '&:hover fieldset': {
-                      borderColor: birthDateError ? 'error.main' : 'inherit',
-                    },
-                  },
-                },
-                error: !!birthDateError
-              }
-            }}
-          />
-          <DatePicker
-            label={t.deathDate}
-            value={deathDate}
-            onChange={handleDeathDateChange}
-            format="DD.MM.YYYY"
-            slotProps={{
-              textField: {
-                size: 'small',
-                sx: { 
-                  width: 150,
-                  '& .MuiOutlinedInput-root': {
-                    '& fieldset': {
-                      borderColor: deathDateError ? 'error.main' : 'inherit',
-                    },
-                    '&:hover fieldset': {
-                      borderColor: deathDateError ? 'error.main' : 'inherit',
-                    },
-                  },
-                },
-                error: !!deathDateError
-              }
-            }}
-          />
-        </LocalizationProvider>
-        <LanguageSelector 
-          language={language} 
-          onLanguageChange={setLanguage} 
-        />
-      </Stack>
-
-      {renderStats()}
-      {renderSeasons()}
-
-      <Box
+      <Typography
+        variant="body2"
         sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 1,
-          maxWidth: '100%',
-          overflow: 'auto',
+          position: 'sticky',
+          right: 0,
+          width: isMobile ? '40px' : '60px',
+          textAlign: 'left',
+          pl: 1,
+          fontSize: isMobile ? '0.7rem' : '0.875rem',
         }}
       >
-        {birthDate && !birthDateError && Array.from({ length: deathDate && !deathDateError ? deathDate.diff(birthDate, 'year') + 1 : 100 }, (_, yearIndex) => {
-          const year = birthDate.year() + yearIndex;
-          return (
-            <Box
-              key={year}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1,
-              }}
-            >
-              {renderYearLabel(year)}
-              <Grid
-                container
-                spacing={0.5}
-                sx={{
-                  flex: 1,
-                  minWidth: isMobile ? 300 : 600,
-                }}
-              >
-                {Array.from({ length: weeksInYear }, (_, weekIndex) => (
-                  <Grid
-                    item
-                    key={weekIndex}
-                    xs={12 / (isMobile ? 26 : 52)}
-                  >
-                    <Week
-                      filled={getWeeksLived(year, weekIndex)}
-                      color={theme.palette.primary.light}
-                    />
-                  </Grid>
-                ))}
-              </Grid>
-              {renderYearNumber(year)}
-            </Box>
-          );
-        })}
-      </Box>
+        {year}
+      </Typography>
     </Box>
+  );
+});
+
+// ── SeasonDivider ─────────────────────────────────────────────────────────
+
+const SeasonDivider: React.FC<{ label: string }> = ({ label }) => (
+  <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
+    <Typography variant="caption" sx={{ fontSize: '0.75rem', color: 'text.secondary', mb: 0.5 }}>
+      {label}
+    </Typography>
+    <Divider sx={{ width: '100%', borderColor: 'divider' }} />
+  </Box>
+);
+
+// ── StatItem ──────────────────────────────────────────────────────────────
+
+const StatItem: React.FC<{ label: string; value: string | number }> = ({ label, value }) => (
+  <Box sx={{ textAlign: 'center', p: 1 }}>
+    <Typography variant="body2" color="text.secondary">
+      {label}
+    </Typography>
+    <Typography variant="h6">{value}</Typography>
+  </Box>
+);
+
+// ── StatsSection ──────────────────────────────────────────────────────────
+
+function StatsSection({
+  stats,
+  deathDate,
+  t,
+}: {
+  stats: LifeStats;
+  deathDate: Dayjs | null;
+  t: Translations;
+}) {
+  return (
+    <Paper
+      elevation={0}
+      variant="outlined"
+      role="region"
+      aria-label="Life statistics"
+      sx={{ p: 2, mb: 3 }}
+    >
+      <Grid container spacing={2}>
+        <Grid item xs={12} sm={6} md={4}>
+          <StatItem label={t.stats.yearsLived} value={stats.yearsLived} />
+        </Grid>
+        {deathDate && (
+          <Grid item xs={12} sm={6} md={4}>
+            <StatItem label={t.stats.yearsLeft} value={stats.yearsLeft} />
+          </Grid>
+        )}
+        {deathDate && (
+          <Grid item xs={12} md={4}>
+            <Box sx={{ p: 1 }}>
+              <Typography variant="body2" color="text.secondary" gutterBottom>
+                {t.stats.progressPercent}
+              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                <Box sx={{ width: '100%', mr: 1 }}>
+                  <LinearProgress
+                    variant="determinate"
+                    value={Number(stats.progress)}
+                    aria-label="Life progress"
+                    sx={{ height: 10, borderRadius: 5 }}
+                  />
+                </Box>
+                <Box sx={{ minWidth: 35 }}>
+                  <Typography variant="body2" color="text.secondary">
+                    {stats.progress}%
+                  </Typography>
+                </Box>
+              </Box>
+            </Box>
+          </Grid>
+        )}
+      </Grid>
+    </Paper>
+  );
+}
+
+// ── Main component ────────────────────────────────────────────────────────
+
+const LifeCalendar: React.FC = () => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const { language, setLanguage } = useLanguage();
+
+  const {
+    birthDate,
+    deathDate,
+    birthDateError,
+    deathDateError,
+    stats,
+    weekGrid,
+    handleBirthDateChange,
+    handleDeathDateChange,
+    t,
+  } = useLifeCalendarState();
+
+  const { override: colorMode, setOverride: setColorMode } = useColorMode();
+  const { events, addEvent, deleteEvent, replaceEvents } = useEvents();
+  const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const [snackbar, setSnackbar] = React.useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+    open: false,
+    message: '',
+    severity: 'success',
+  });
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleExport = () => {
+    exportToJSON({
+      birthDate: birthDate.format('YYYY-MM-DD'),
+      deathDate: deathDate ? deathDate.format('YYYY-MM-DD') : null,
+      events,
+    });
+  };
+
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const data = await importFromJSON(file);
+      handleBirthDateChange(dayjs(data.birthDate));
+      if (data.deathDate) handleDeathDateChange(dayjs(data.deathDate));
+      replaceEvents(data.events);
+      setSnackbar({ open: true, message: 'Data imported successfully', severity: 'success' });
+    } catch (err) {
+      setSnackbar({ open: true, message: err instanceof Error ? err.message : 'Import failed', severity: 'error' });
+    } finally {
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const colorModeIcon = colorMode === 'dark'
+    ? <DarkModeIcon />
+    : colorMode === 'light'
+      ? <LightModeIcon />
+      : <SettingsBrightnessIcon />;
+
+  const nextColorMode = colorMode === 'system' ? 'dark' : colorMode === 'dark' ? 'light' : 'system';
+
+  const primaryLight = theme.palette.primary.light;
+
+  // Year rows derived from pre-computed weekGrid
+  const yearRows = useMemo(() => {
+    if (!birthDate || birthDateError) return [];
+    return weekGrid.map((weekStates, yearOffset) => ({
+      year: birthDate.year() + yearOffset,
+      age: yearOffset,
+      weekStates,
+    }));
+  }, [weekGrid, birthDate, birthDateError]);
+
+  return (
+    <Container maxWidth="lg" sx={{ py: 4 }}>
+      <Typography variant="h3" component="h1" gutterBottom sx={{ mb: 1 }}>
+        {t.title}
+      </Typography>
+      <Typography variant="h5" component="h2" gutterBottom sx={{ mb: 4, color: 'text.secondary' }}>
+        {t.subtitle}
+      </Typography>
+      <Typography variant="body1" sx={{ mb: 4 }}>
+        {t.description}
+      </Typography>
+
+      <Box
+        sx={{ backgroundColor: 'background.paper', borderRadius: 1, boxShadow: 1, overflow: 'hidden' }}
+      >
+        <Box sx={{ p: 2, maxWidth: '100%', overflow: 'auto' }}>
+          {/* Controls row */}
+          <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
+            <DatePicker
+              label={t.birthDate}
+              value={birthDate}
+              onChange={handleBirthDateChange}
+              format="DD.MM.YYYY"
+              slotProps={{
+                textField: {
+                  size: 'small',
+                  sx: {
+                    width: 150,
+                    '& .MuiOutlinedInput-root': {
+                      '& fieldset': { borderColor: birthDateError ? 'error.main' : 'inherit' },
+                      '&:hover fieldset': { borderColor: birthDateError ? 'error.main' : 'inherit' },
+                    },
+                  },
+                  error: !!birthDateError,
+                },
+              }}
+            />
+            <DatePicker
+              label={t.deathDate}
+              value={deathDate}
+              onChange={handleDeathDateChange}
+              format="DD.MM.YYYY"
+              slotProps={{
+                textField: {
+                  size: 'small',
+                  sx: {
+                    width: 150,
+                    '& .MuiOutlinedInput-root': {
+                      '& fieldset': { borderColor: deathDateError ? 'error.main' : 'inherit' },
+                      '&:hover fieldset': { borderColor: deathDateError ? 'error.main' : 'inherit' },
+                    },
+                  },
+                  error: !!deathDateError,
+                },
+              }}
+            />
+            <LanguageSelector language={language} onLanguageChange={setLanguage} />
+            <Tooltip title={`Color mode: ${colorMode}`}>
+              <IconButton onClick={() => setColorMode(nextColorMode)} size="small">
+                {colorModeIcon}
+              </IconButton>
+            </Tooltip>
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<EventNoteIcon />}
+              onClick={() => setDrawerOpen(true)}
+            >
+              Events {events.length > 0 ? `(${events.length})` : ''}
+            </Button>
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<FileDownloadIcon />}
+              onClick={handleExport}
+            >
+              Export
+            </Button>
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<FileUploadIcon />}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              Import
+            </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json"
+              style={{ display: 'none' }}
+              onChange={handleImport}
+            />
+          </Stack>
+
+          <EventDrawer
+            open={drawerOpen}
+            onClose={() => setDrawerOpen(false)}
+            events={events}
+            onAddEvent={addEvent}
+            onDeleteEvent={deleteEvent}
+          />
+
+          {/* Stats */}
+          {stats && <StatsSection stats={stats} deathDate={deathDate} t={t} />}
+
+          {/* Season labels */}
+          <Box
+            sx={{
+              display: 'flex',
+              ml: isMobile ? '40px' : '60px',
+              mr: isMobile ? '40px' : '60px',
+              mb: 2,
+              gap: 1,
+            }}
+          >
+            <Grid container spacing={0.5}>
+              {[t.seasons.winter, t.seasons.spring, t.seasons.summer, t.seasons.autumn].map(
+                (season) => (
+                  <Grid item xs={3} key={season}>
+                    <SeasonDivider label={season} />
+                  </Grid>
+                )
+              )}
+            </Grid>
+          </Box>
+
+          {/* Calendar grid */}
+          <Box
+            role="grid"
+            aria-label="Life calendar"
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 1,
+              maxWidth: '100%',
+              overflow: 'auto',
+            }}
+          >
+            {yearRows.map(({ year, age, weekStates }) => (
+              <YearRow
+                key={year}
+                year={year}
+                age={age}
+                weekStates={weekStates}
+                color={primaryLight}
+                isMobile={isMobile}
+              />
+            ))}
+          </Box>
+        </Box>
+      </Box>
+      <Typography
+        component="footer"
+        variant="caption"
+        color="text.secondary"
+        sx={{ display: 'block', mt: 3, textAlign: 'center' }}
+      >
+        <Link
+          href="https://github.com/suenot/lifetime/blob/master/CHANGELOG.md"
+          target="_blank"
+          rel="noopener noreferrer"
+          color="inherit"
+          underline="hover"
+        >
+          v{pkg.version}
+        </Link>
+      </Typography>
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert severity={snackbar.severity} onClose={() => setSnackbar((s) => ({ ...s, open: false }))}>
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+    </Container>
   );
 };
 
