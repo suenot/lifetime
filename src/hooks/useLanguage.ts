@@ -3,6 +3,7 @@
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useCallback } from 'react';
 import type { Language } from '../types';
+import { parseLanguage } from '../i18n/translations';
 
 export type { Language };
 
@@ -10,7 +11,7 @@ export const useLanguageFromUrl = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
   
-  const currentLanguage = searchParams.get('lang') as Language || 'en';
+  const currentLanguage = parseLanguage(searchParams.get('lang'));
   
   const setLanguage = useCallback((newLang: Language) => {
     const params = new URLSearchParams(searchParams.toString());

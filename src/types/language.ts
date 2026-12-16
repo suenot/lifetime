@@ -26,4 +26,56 @@ export interface Translations {
     summer: string;
     autumn: string;
   };
+  toolbar: {
+    events: string;
+    export: string;
+    import: string;
+  };
+  colorMode: {
+    label: string;
+    system: string;
+    dark: string;
+    light: string;
+  };
+  importResult: {
+    success: string;
+    failed: string;
+  };
+  importErrors: {
+    notJson: string;
+    invalidFormat: string;
+    unsupportedVersion: string;
+    missingBirthDate: string;
+    invalidBirthDate: string;
+  };
+  events: {
+    title: string;
+    list: string;
+    addNew: string;
+    close: string;
+    empty: string;
+    delete: string;
+    name: string;
+    type: string;
+    point: string;
+    period: string;
+    date: string;
+    startDate: string;
+    endDate: string;
+    color: string;
+    description: string;
+    save: string;
+    cancel: string;
+  };
+  errorPage: {
+    title: string;
+    description: string;
+    retry: string;
+  };
+  a11y: {
+    calendar: string;
+    statistics: string;
+    livedWeek: string;
+    futureWeek: string;
+  };
 }

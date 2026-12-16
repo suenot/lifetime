@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-16
+
+### Fixed
+
+- An unsupported `?lang=` value (for example `?lang=de`) crashed the page. It now falls back to English.
+- The toolbar (Events, Export, Import, color mode), import messages, the event drawer, error screens and screen reader labels now follow the selected language. Before, they stayed in English in the Russian version.
+- Import errors are shown in the selected language.
+- The close and delete buttons in the event drawer have accessible names.
+
+### Changed
+
+- A single-date event's field is labelled "Date" instead of "Start date".
+
 ## [0.1.0] - 2026-12-16
 
 ### Added

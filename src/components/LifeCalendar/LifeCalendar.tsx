@@ -36,7 +36,7 @@ import { useLifeCalendarState } from '../../hooks/useLifeCalendarState';
 import { useColorMode } from '../../hooks/useColorMode';
 import { useEvents } from '../../hooks/useEvents';
 import { EventDrawer } from '../EventDrawer/EventDrawer';
-import { exportToJSON, importFromJSON } from '../../lib/exportImport';
+import { exportToJSON, importFromJSON, ImportError } from '../../lib/exportImport';
 import type { LifeStats, Translations } from '../../types';
 import pkg from '../../../package.json';
 
@@ -47,14 +47,15 @@ dayjs.extend(weekOfYear);
 interface WeekCellProps {
   filled: boolean;
   color: string;
+  label: string;
 }
 
 const WeekCell = React.memo(
-  function WeekCell({ filled, color }: WeekCellProps) {
+  function WeekCell({ filled, color, label }: WeekCellProps) {
     return (
       <Box
         role="img"
-        aria-label={filled ? 'Lived week' : 'Future week'}
+        aria-label={label}
         sx={{
           width: '100%',
           paddingBottom: '100%',
@@ -65,7 +66,7 @@ const WeekCell = React.memo(
       />
     );
   },
-  (prev, next) => prev.filled === next.filled && prev.color === next.color
+  (prev, next) => prev.filled === next.filled && prev.color === next.color && prev.label === next.label
 );
 
 // ── Memoized YearRow ──────────────────────────────────────────────────────
@@ -76,9 +77,19 @@ interface YearRowProps {
   weekStates: boolean[];
   color: string;
   isMobile: boolean;
+  livedLabel: string;
+  futureLabel: string;
 }
 
-const YearRow = React.memo(function YearRow({ year, age, weekStates, color, isMobile }: YearRowProps) {
+const YearRow = React.memo(function YearRow({
+  year,
+  age,
+  weekStates,
+  color,
+  isMobile,
+  livedLabel,
+  futureLabel,
+}: YearRowProps) {
   return (
     <Box role="row" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
       <Typography
@@ -98,7 +109,7 @@ const YearRow = React.memo(function YearRow({ year, age, weekStates, color, isMo
       <Grid container spacing={0.5} sx={{ flex: 1, minWidth: isMobile ? 300 : 600 }}>
         {weekStates.map((filled, weekIndex) => (
           <Grid item key={weekIndex} xs={12 / (isMobile ? 26 : 52)}>
-            <WeekCell filled={filled} color={color} />
+            <WeekCell filled={filled} color={color} label={filled ? livedLabel : futureLabel} />
           </Grid>
         ))}
       </Grid>
@@ -158,7 +169,7 @@ function StatsSection({
       elevation={0}
       variant="outlined"
       role="region"
-      aria-label="Life statistics"
+      aria-label={t.a11y.statistics}
       sx={{ p: 2, mb: 3 }}
     >
       <Grid container spacing={2}>
@@ -181,7 +192,7 @@ function StatsSection({
                   <LinearProgress
                     variant="determinate"
                     value={Number(stats.progress)}
-                    aria-label="Life progress"
+                    aria-label={t.stats.progressPercent}
                     sx={{ height: 10, borderRadius: 5 }}
                   />
                 </Box>
@@ -244,9 +255,10 @@ const LifeCalendar: React.FC = () => {
       handleBirthDateChange(dayjs(data.birthDate));
       if (data.deathDate) handleDeathDateChange(dayjs(data.deathDate));
       replaceEvents(data.events);
-      setSnackbar({ open: true, message: 'Data imported successfully', severity: 'success' });
+      setSnackbar({ open: true, message: t.importResult.success, severity: 'success' });
     } catch (err) {
-      setSnackbar({ open: true, message: err instanceof Error ? err.message : 'Import failed', severity: 'error' });
+      const message = err instanceof ImportError ? t.importErrors[err.code] : t.importResult.failed;
+      setSnackbar({ open: true, message, severity: 'error' });
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
@@ -329,7 +341,7 @@ const LifeCalendar: React.FC = () => {
               }}
             />
             <LanguageSelector language={language} onLanguageChange={setLanguage} />
-            <Tooltip title={`Color mode: ${colorMode}`}>
+            <Tooltip title={`${t.colorMode.label}: ${t.colorMode[colorMode]}`}>
               <IconButton onClick={() => setColorMode(nextColorMode)} size="small">
                 {colorModeIcon}
               </IconButton>
@@ -340,7 +352,7 @@ const LifeCalendar: React.FC = () => {
               startIcon={<EventNoteIcon />}
               onClick={() => setDrawerOpen(true)}
             >
-              Events {events.length > 0 ? `(${events.length})` : ''}
+              {t.toolbar.events}{events.length > 0 ? ` (${events.length})` : ''}
             </Button>
             <Button
               variant="outlined"
@@ -348,7 +360,7 @@ const LifeCalendar: React.FC = () => {
               startIcon={<FileDownloadIcon />}
               onClick={handleExport}
             >
-              Export
+              {t.toolbar.export}
             </Button>
             <Button
               variant="outlined"
@@ -356,7 +368,7 @@ const LifeCalendar: React.FC = () => {
               startIcon={<FileUploadIcon />}
               onClick={() => fileInputRef.current?.click()}
             >
-              Import
+              {t.toolbar.import}
             </Button>
             <input
               ref={fileInputRef}
@@ -402,7 +414,7 @@ const LifeCalendar: React.FC = () => {
           {/* Calendar grid */}
           <Box
             role="grid"
-            aria-label="Life calendar"
+            aria-label={t.a11y.calendar}
             sx={{
               display: 'flex',
               flexDirection: 'column',
@@ -419,6 +431,8 @@ const LifeCalendar: React.FC = () => {
                 weekStates={weekStates}
                 color={primaryLight}
                 isMobile={isMobile}
+                livedLabel={t.a11y.livedWeek}
+                futureLabel={t.a11y.futureWeek}
               />
             ))}
           </Box>

@@ -13,6 +13,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { EventForm } from './EventForm';
 import { EventList } from './EventList';
 import type { LifeEvent } from '../../types';
+import { useTranslations } from '../../contexts/LanguageContext';
 
 interface EventDrawerProps {
   open: boolean;
@@ -24,6 +25,7 @@ interface EventDrawerProps {
 
 export function EventDrawer({ open, onClose, events, onAddEvent, onDeleteEvent }: EventDrawerProps) {
   const [tab, setTab] = useState(0);
+  const t = useTranslations();
 
   const handleAddEvent = (event: Omit<LifeEvent, 'id'>) => {
     onAddEvent(event);
@@ -39,16 +41,16 @@ export function EventDrawer({ open, onClose, events, onAddEvent, onDeleteEvent }
     >
       <Box sx={{ display: 'flex', alignItems: 'center', px: 2, pt: 2, pb: 1 }}>
         <Typography variant="h6" sx={{ flexGrow: 1 }}>
-          Life Events
+          {t.events.title}
         </Typography>
-        <IconButton onClick={onClose} size="small">
+        <IconButton onClick={onClose} size="small" aria-label={t.events.close}>
           <CloseIcon />
         </IconButton>
       </Box>
 
       <Tabs value={tab} onChange={(_, val) => setTab(val)} sx={{ borderBottom: 1, borderColor: 'divider', px: 2 }}>
-        <Tab label={`Events (${events.length})`} />
-        <Tab label="Add New" />
+        <Tab label={`${t.events.list} (${events.length})`} />
+        <Tab label={t.events.addNew} />
       </Tabs>
 
       <Box sx={{ flex: 1, overflow: 'auto' }}>

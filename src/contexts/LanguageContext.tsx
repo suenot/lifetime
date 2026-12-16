@@ -2,6 +2,8 @@
 
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useLanguageFromUrl, Language } from '../hooks/useLanguage';
+import { translations } from '../i18n/translations';
+import type { Translations } from '../types';
 
 interface LanguageContextType {
   language: Language;
@@ -18,6 +20,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       {children}
     </LanguageContext.Provider>
   );
+}
+
+/** Strings for the current language; English outside the provider (error screens). */
+export function useTranslations(): Translations {
+  const context = useContext(LanguageContext);
+  return translations[context?.language ?? 'en'];
 }
 
 export function useLanguage() {

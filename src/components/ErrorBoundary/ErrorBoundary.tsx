@@ -1,7 +1,7 @@
 'use client';
 
 import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { Box, Button, Typography } from '@mui/material';
+import { ErrorFallback } from './ErrorFallback';
 
 interface Props {
   children: ReactNode;
@@ -28,33 +28,7 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       if (this.props.fallback) return this.props.fallback;
 
-      return (
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            minHeight: '40vh',
-            p: 4,
-            textAlign: 'center',
-            gap: 2,
-          }}
-        >
-          <Typography variant="h5" gutterBottom>
-            Something went wrong
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            {this.state.error?.message}
-          </Typography>
-          <Button
-            variant="contained"
-            onClick={() => this.setState({ hasError: false, error: null })}
-          >
-            Try again
-          </Button>
-        </Box>
-      );
+      return <ErrorFallback onReset={() => this.setState({ hasError: false, error: null })} />;
     }
 
     return this.props.children;
