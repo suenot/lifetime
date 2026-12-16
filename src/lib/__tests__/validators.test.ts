@@ -2,34 +2,9 @@ import { describe, expect, it } from 'vitest';
 import dayjs from 'dayjs';
 import { validateBirthDate, validateDeathDate } from '../validators';
 import type { Translations } from '../../types';
+import { translations } from '../../i18n/translations';
 
-const t: Translations = {
-  title: '',
-  subtitle: '',
-  description: '',
-  birthDate: '',
-  deathDate: '',
-  age: '',
-  year: '',
-  errors: {
-    birthDateRequired: 'Birth date is required',
-    birthDateFuture: 'Birth date cannot be in the future',
-    deathDateBeforeBirth: 'Death date cannot be before birth date',
-  },
-  stats: {
-    yearsLived: '',
-    yearsLeft: '',
-    progressPercent: '',
-    weeksLived: '',
-    weeksLeft: '',
-  },
-  seasons: {
-    winter: '',
-    spring: '',
-    summer: '',
-    autumn: '',
-  },
-};
+const t: Translations = translations.en;
 
 const now = dayjs('2025-01-01');
 

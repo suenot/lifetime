@@ -7,6 +7,21 @@ export interface ExportData {
   events: LifeEvent[];
 }
 
+export type ImportErrorCode =
+  | 'notJson'
+  | 'invalidFormat'
+  | 'unsupportedVersion'
+  | 'missingBirthDate'
+  | 'invalidBirthDate';
+
+/** Import validation error; the UI shows a translated message for `code`. */
+export class ImportError extends Error {
+  constructor(readonly code: ImportErrorCode) {
+    super(code);
+    this.name = 'ImportError';
+  }
+}
+
 interface ExportFile {
   version: '1';
   exportedAt: string;
@@ -46,27 +61,27 @@ export async function importFromJSON(file: File): Promise<ExportData> {
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error('File is not valid JSON');
+    throw new ImportError('notJson');
   }
 
   if (typeof parsed !== 'object' || parsed === null) {
-    throw new Error('Invalid file format');
+    throw new ImportError('invalidFormat');
   }
 
   const obj = parsed as Record<string, unknown>;
 
   if (obj.version !== '1') {
-    throw new Error('Unsupported file version');
+    throw new ImportError('unsupportedVersion');
   }
 
   const data = obj.data as Record<string, unknown> | undefined;
 
   if (!data || typeof data.birthDate !== 'string') {
-    throw new Error('Missing required field: birthDate');
+    throw new ImportError('missingBirthDate');
   }
 
   if (!dayjs(data.birthDate).isValid()) {
-    throw new Error('Invalid birthDate format');
+    throw new ImportError('invalidBirthDate');
   }
 
   const deathDate = data.deathDate != null

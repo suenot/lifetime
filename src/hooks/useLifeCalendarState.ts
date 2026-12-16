@@ -22,7 +22,7 @@ export function useLifeCalendarState() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { language } = useLanguage();
-  const t = translations[language as keyof typeof translations];
+  const t = translations[language];
   const currentDate = useMemo(() => dayjs(), []);
 
   // Read URL params (highest priority)

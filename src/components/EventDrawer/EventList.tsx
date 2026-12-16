@@ -12,6 +12,7 @@ import {
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import type { LifeEvent } from '../../types';
+import { useTranslations } from '../../contexts/LanguageContext';
 
 interface EventListProps {
   events: LifeEvent[];
@@ -19,11 +20,12 @@ interface EventListProps {
 }
 
 export function EventList({ events, onDelete }: EventListProps) {
+  const t = useTranslations();
   if (events.length === 0) {
     return (
       <Box sx={{ p: 2, textAlign: 'center' }}>
         <Typography variant="body2" color="text.secondary">
-          No events yet. Add your first event!
+          {t.events.empty}
         </Typography>
       </Box>
     );
@@ -35,7 +37,7 @@ export function EventList({ events, onDelete }: EventListProps) {
         <ListItem
           key={event.id}
           secondaryAction={
-            <IconButton edge="end" onClick={() => onDelete(event.id)} size="small">
+            <IconButton edge="end" onClick={() => onDelete(event.id)} size="small" aria-label={t.events.delete}>
               <DeleteIcon fontSize="small" />
             </IconButton>
           }
@@ -55,7 +57,7 @@ export function EventList({ events, onDelete }: EventListProps) {
             secondary={
               <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.5 }}>
                 <Chip
-                  label={event.type}
+                  label={event.type === 'period' ? t.events.period : t.events.point}
                   size="small"
                   sx={{ height: 18, fontSize: '0.65rem' }}
                 />
